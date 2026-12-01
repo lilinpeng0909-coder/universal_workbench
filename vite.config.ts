@@ -10,9 +10,9 @@ export default defineConfig({
       registerType: "prompt",
       includeAssets: ["icon.svg", "apple-touch-icon.png"],
       manifest: {
-        name: "一份 · 业绩工作簿",
-        short_name: "一份",
-        description: "记录每一份努力",
+        name: "工作台 · 日常工具箱",
+        short_name: "工作台",
+        description: "汇集业绩记录等日常工具，本地优先，离线可用",
         theme_color: "#f3f6fb",
         background_color: "#f3f6fb",
         display: "standalone",
