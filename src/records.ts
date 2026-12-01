@@ -151,7 +151,7 @@ export function summarize(entries: Entry[]) {
 }
 
 export function points(cents: number): string {
-  return Math.floor(cents / 70000).toLocaleString("zh-CN");
+  return (cents / 70000).toLocaleString("zh-CN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 export function entriesForMonth(entries: Entry[], month: string): Entry[] {

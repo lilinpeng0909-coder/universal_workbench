@@ -570,7 +570,7 @@ function backdrop(event: MouseEvent) {
               ><small v-else>全额计入现金提成，不换算积分</small></span
             ><strong>¥ {{ preview === null ? "0.00" : money(preview) }}</strong>
           </div>
-          <p v-if="kind === 'performance'" class="allocation-result" aria-live="polite">个人积分：{{ points(preview ?? 0) }} 积分（不足 1 积分舍去，月度汇总后换算）</p>
+          <p v-if="kind === 'performance'" class="allocation-result" aria-live="polite">个人积分：{{ points(preview ?? 0) }} 积分（700 元业绩＝1 积分，保留两位小数）</p>
           <div v-if="split" class="allocation-result" aria-live="polite">
             <p v-if="Number(people) === 3">门店记入我：¥{{ money(split.recorded[allocation.self]!) }} · {{ myAdjustment }}（非现金）</p>
           </div>

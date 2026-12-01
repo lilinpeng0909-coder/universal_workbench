@@ -99,22 +99,23 @@ describe("主辅接待与门店调账", () => {
 });
 describe("金额和均分", () => {
   it("700 元业绩换算 1 积分，奖励单独累计且不参与积分", () => {
-    expect(points(70000)).toBe("1");
-    expect(points(69999)).toBe("0");
-    expect(points(139999)).toBe("1");
-    expect(points(140000)).toBe("2");
-    expect(points(35000)).toBe("0");
-    expect(points(7500)).toBe("0");
-    expect(points(0)).toBe("0");
+    expect(points(70000)).toBe("1.00");
+    expect(points(69999)).toBe("1.00");
+    expect(points(139999)).toBe("2.00");
+    expect(points(140000)).toBe("2.00");
+    expect(points(35000)).toBe("0.50");
+    expect(points(7500)).toBe("0.11");
+    expect(points(23333)).toBe("0.33");
+    expect(points(0)).toBe("0.00");
     const result = summarize([
       { ...entry, amountCents: 35000 },
       { ...entry, amountCents: 35000 },
       { ...entry, kind: "reward", amountCents: 50000 },
     ]);
     expect(result).toEqual({ performanceCents: 70000, rewardCents: 50000 });
-    expect(points(result.performanceCents)).toBe("1");
+    expect(points(result.performanceCents)).toBe("1.00");
     expect(summarize([])).toEqual({ performanceCents: 0, rewardCents: 0 });
-    expect(points(summarize([{ ...entry, amountCents: 23333 }, { ...entry, amountCents: 23333 }, { ...entry, amountCents: 23334 }]).performanceCents)).toBe("1");
+    expect(points(summarize([{ ...entry, amountCents: 23333 }, { ...entry, amountCents: 23333 }, { ...entry, amountCents: 23334 }]).performanceCents)).toBe("1.00");
   });
   it("业绩与奖励按年月独立汇总，零头不跨月结转", () => {
     const records: Entry[] = [
@@ -126,7 +127,7 @@ describe("金额和均分", () => {
     ];
     expect(summarize(entriesForMonth(records, "2026-11"))).toEqual({ performanceCents: 69999, rewardCents: 10000 });
     expect(summarize(entriesForMonth(records, "2026-12"))).toEqual({ performanceCents: 1, rewardCents: 20000 });
-    expect(points(summarize(entriesForMonth(records, "2026-12")).performanceCents)).toBe("0");
+    expect(points(summarize(entriesForMonth(records, "2026-12")).performanceCents)).toBe("0.00");
     expect(entriesForMonth(records, "2027-01")).toEqual([]);
   });
   it("新增日期跟随所选月份，包括跨年和闰年", () => {
