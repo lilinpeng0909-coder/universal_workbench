@@ -304,28 +304,18 @@ function backdrop(event: MouseEvent) {
 
 <template>
   <div class="app-shell">
-    <header class="topbar">
-      <a class="brand" href="#/" aria-label="返回工作台"
-        ><span class="brand-mark"><ReceiptText :size="24" /></span
-        ><span>工作台<span class="brand-sub"><ArrowLeft :size="11" /> 返回工作台</span></span></a
-      >
-      <button
-        class="icon-button settings-button"
-        aria-label="设置与备份"
-        @click="settings?.showModal()"
-      >
-        <Settings2 :size="21" />
-      </button>
-    </header>
     <main>
       <div class="page-heading">
         <div>
-          <div class="eyebrow"><span></span> 把努力，记在这里</div>
+          <a class="module-back" href="#/"><ArrowLeft :size="14" />返回工作台</a>
           <h1>我的业绩<span class="heading-dot">.</span></h1>
         </div>
+        <div class="heading-actions">
+          <button class="icon-button" aria-label="设置与备份" @click="settings?.showModal()"><Settings2 :size="20" /></button>
         <button class="primary desktop-add" @click="openEditor()">
           <Plus :size="19" />记一笔
         </button>
+        </div>
       </div>
       <div v-if="error" class="error-banner" role="alert">
         {{ error

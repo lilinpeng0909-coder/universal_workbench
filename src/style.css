@@ -111,6 +111,32 @@
 body {
   margin: 0;
 }
+html:has(dialog[open]), body:has(dialog[open]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+.module-back { display: inline-flex; gap: 5px; align-items: center; color: var(--muted); font-size: 12px; min-height: 32px; }
+.heading-actions { display: flex; align-items: center; gap: 10px; }
+.sheet.editor-sheet { overflow: hidden; touch-action: pan-y; }
+.editor-sheet .sheet-content {
+  min-width: 0;
+  max-height: inherit;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  overflow-wrap: anywhere;
+}
+.editor-sheet form { display: flow-root; }
+.editor-sheet .form-field { min-width: 0; }
+.editor-sheet input[type="date"] {
+  appearance: none;
+  -webkit-appearance: none;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  text-align: left;
+}
+.editor-sheet input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: left; }
 button,
 input {
   font: inherit;
@@ -888,6 +914,7 @@ h2 {
 }
 .form-bottom {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 19px;
 }
 .optional {
@@ -1188,6 +1215,55 @@ h2 {
   }
 }
 @media (max-width: 520px) {
+  .sheet.editor-sheet {
+    width: calc(100% - 32px);
+    max-width: 380px;
+    max-height: 80dvh;
+    margin: auto;
+    border-radius: 20px;
+    overscroll-behavior: none;
+  }
+  .editor-sheet .sheet-content {
+    padding: 10px 16px calc(12px + env(safe-area-inset-bottom));
+  }
+  .editor-sheet .sheet-handle,
+  .editor-sheet .sheet-heading .eyebrow {
+    display: none;
+  }
+  .editor-sheet .sheet-heading { margin-bottom: 6px; }
+  .editor-sheet .sheet-heading h2 { font-size: 18px; margin-top: 0; }
+  .editor-sheet .kind-switch { margin-bottom: 10px; padding: 3px; }
+  .editor-sheet .kind-switch button { min-height: 44px; }
+  .editor-sheet .people-switch { margin-bottom: 0; }
+  .editor-sheet .amount-field { padding: 4px 0 6px; margin-bottom: 10px; }
+  .editor-sheet .amount-field input { font-size: 28px; }
+  .editor-sheet .allocation-fields { margin-top: 8px; gap: 8px; }
+  .editor-sheet .share-preview { padding: 10px; margin: 10px 0; }
+  .editor-sheet .allocation-result { margin-bottom: 8px; font-size: 11px; }
+  .editor-sheet .form-bottom { gap: 8px; }
+  .editor-sheet .form-field > input { margin-top: 5px; padding: 8px 10px; min-height: 44px; }
+  .editor-sheet .save-button { margin-top: 12px; min-height: 44px; }
+  .editor-sheet .sheet-note { display: none; }
+  .app-shell > main { padding-top: 16px; }
+  .page-heading { margin-bottom: 16px; }
+  .page-heading h1 { font-size: 26px; }
+  .workbench-intro { margin-top: 8px; font-size: 12px; }
+  .tool-grid { gap: 12px; }
+  .tool-card { padding: 20px; }
+  .tool-card h3 { margin-top: 16px; font-size: 17px; }
+  .tool-card p { margin-top: 8px; font-size: 12px; }
+  .tool-action { margin-top: 16px; }
+  .tool-status { top: 24px; right: 20px; }
+  .overview { border-radius: 18px; }
+  .overview .summary-main { padding: 12px 16px; }
+  .overview .total-label { margin-top: 10px; font-size: 11px; }
+  .overview .total-number { font-size: 34px; margin-top: 2px; }
+  .overview .total-number > span { font-size: 17px; }
+  .overview .summary-foot { margin-top: 10px; }
+  .overview .breakdown { padding: 0 14px; gap: 10px; }
+  .overview .breakdown-item { padding: 12px 0; gap: 8px; }
+  .overview .breakdown strong { font-size: 18px; }
+  .overview .stat-icon { width: 30px; height: 30px; }
   .sheet {
     width: 100%;
     max-width: 100%;

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from "vue";
-import { ArrowUpRight, LayoutGrid, NotebookPen, ReceiptText, ShieldCheck, Wallet } from "@lucide/vue";
+import { ArrowUpRight, NotebookPen, ReceiptText, ShieldCheck, Wallet } from "@lucide/vue";
 import { useRegisterSW } from "virtual:pwa-register/vue";
 import PerformanceModule from "./PerformanceModule.vue";
 import { resolveModule } from "./navigation";
@@ -22,13 +22,6 @@ onUnmounted(() => window.removeEventListener("hashchange", syncModule));
     </div>
   </div>
   <div v-if="activeModule === 'home'" class="app-shell workbench">
-    <header class="topbar">
-      <a class="brand" href="#/" aria-label="工作台首页">
-        <span class="brand-mark"><LayoutGrid :size="24" /></span>
-        <span>工作台<span class="brand-sub">你的日常工具箱</span></span>
-      </a>
-      <span class="workbench-tag">本地优先 · 离线可用</span>
-    </header>
     <main>
       <div class="page-heading">
         <div>
