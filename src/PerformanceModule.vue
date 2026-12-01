@@ -32,6 +32,7 @@ import {
   shareAmount,
   allocate,
   roleAllocation,
+  debtDirection,
   validDate,
   type Entry,
   type RecordKind,
@@ -43,7 +44,9 @@ const loading = ref(true);
 const error = ref("");
 const notice = ref("");
 const month = ref(localDate().slice(0, 7));
-const filter = ref<"all" | RecordKind>("all");
+const filter = ref<"all" | RecordKind | "receivable" | "payable">("all");
+const repaying = ref(new Set<string>());
+const debtFilter = computed(() => filter.value === "receivable" || filter.value === "payable");
 const editor = ref<HTMLDialogElement>();
 const settings = ref<HTMLDialogElement>();
 const detail = ref<HTMLDialogElement>();
@@ -105,7 +108,7 @@ const activeDays = computed(
 );
 const visible = computed(() =>
   current.value
-    .filter((e) => filter.value === "all" || e.kind === filter.value)
+    .filter((e) => filter.value === "all" || e.kind === filter.value || debtDirection(e) === filter.value)
     .sort(
       (a, b) =>
         b.date.localeCompare(a.date) || b.createdAt.localeCompare(a.createdAt),
@@ -206,6 +209,7 @@ async function save() {
       note: note.value.trim(),
       createdAt: previous?.createdAt || new Date().toISOString(),
       ...(newAllocation ? { allocation: newAllocation } : {}),
+      ...(previous?.repaid && previous.totalCents === totalCents && previous.people === count && JSON.stringify(previous.allocation) === JSON.stringify(newAllocation) ? { repaid: true } : {}),
     };
     await db.entries.put(entry);
     await load();
@@ -222,6 +226,20 @@ async function save() {
 function openDetail(entry: Entry) {
   selected.value = entry;
   detail.value?.showModal();
+}
+async function repay(entry: Entry) {
+  if (repaying.value.has(entry.id) || entry.repaid || !debtDirection(entry)) return;
+  repaying.value.add(entry.id);
+  try {
+    const updated = await db.entries.update(entry.id, { repaid: true });
+    if (!updated) throw new Error("记录不存在");
+    entry.repaid = true;
+    flash("已标记为已还");
+  } catch {
+    error.value = "标记失败，请重试";
+  } finally {
+    repaying.value.delete(entry.id);
+  }
 }
 async function deleteEntry() {
   if (!selected.value || !window.confirm("确定删除这笔记录？删除后无法撤销。"))
@@ -393,6 +411,8 @@ function backdrop(event: MouseEvent) {
                 ['all', '全部'],
                 ['performance', '业绩'],
                 ['reward', '奖励'],
+                ['receivable', '别人欠我的'],
+                ['payable', '我欠别人的'],
               ] as const"
               :key="option[0]"
               :class="{ active: filter === option[0] }"
@@ -432,12 +452,12 @@ function backdrop(event: MouseEvent) {
                 }}<small>{{ weekday(group.date) }}</small></span
               ><span class="day-totals">业绩 {{ points(group.summary.performanceCents) }} 积分<br />奖励 ¥{{ money(group.summary.rewardCents) }}</span>
             </div>
-            <button
+            <div
               v-for="entry in group.entries"
               :key="entry.id"
               class="record-row"
-              @click="openDetail(entry)"
             >
+              <button class="record-open" @click="openDetail(entry)">
               <span
                 class="record-icon"
                 :class="entry.kind === 'performance' ? 'blue' : 'mint'"
@@ -452,14 +472,20 @@ function backdrop(event: MouseEvent) {
                 ><small v-if="entry.kind === 'performance'"
                   >总额 ¥{{ money(entry.totalCents) }}<span>·</span
                   >{{ entry.people }} 人{{ entry.allocation ? '接待' : '均分（旧规则）' }}</small
-                ><small v-else>奖励<span>·</span>全额计入</small></span
+                ><small v-else>奖励<span>·</span>全额计入</small>
+                <small v-if="debtFilter">{{ settlement(entry) }}</small></span
               ><span class="record-value"
                 >{{ entry.kind === 'performance' ? `${points(entry.amountCents)} 积分` : `+¥${money(entry.amountCents)}`
                 }}<small>{{
                   entry.kind === "performance" ? `个人业绩 ¥${money(entry.amountCents)}` : "现金提成"
                 }}</small></span
               ><ChevronRight class="row-chevron" :size="16" />
-            </button>
+              </button>
+              <template v-if="debtFilter">
+                <span v-if="entry.repaid" class="repaid-status">已还</span>
+                <button v-else class="repay-button" :disabled="repaying.has(entry.id)" :aria-label="`标记${entry.note || '这笔业绩'}已还`" @click="repay(entry)">还</button>
+              </template>
+            </div>
           </div>
         </div>
       </section>

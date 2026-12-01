@@ -7,6 +7,7 @@ import {
   validDate,
   allocate,
   roleAllocation,
+  debtDirection,
   points,
   summarize,
   entriesForMonth,
@@ -24,6 +25,24 @@ const entry: Entry = {
   createdAt: "2026-11-30T00:00:00Z",
 };
 describe("主辅接待与门店调账", () => {
+  it("按本人实际调账方向分类，已还不改变分类、金额或积分，备份保留状态", () => {
+    for (const role of [0, 1, 2]) {
+      const allocation = roleAllocation(3, role, "小王");
+      const record = { ...entry, totalCents: 30000, amountCents: allocate(30000, 3, allocation).amountCents, allocation };
+      expect(debtDirection(record)).toBe([undefined, "payable", "receivable"][role]);
+      const repaid = { ...record, repaid: true };
+      expect(debtDirection(repaid)).toBe(debtDirection(record));
+      expect(summarize([repaid])).toEqual(summarize([record]));
+      expect(parseBackup(JSON.stringify({ app: "yifen", version: 2, records: [repaid] }))).toEqual([repaid]);
+      expect(() => validateEntry({ ...record, repaid: "true" })).toThrow();
+    }
+    expect(debtDirection(entry)).toBeUndefined();
+    expect(debtDirection({ ...entry, kind: "reward" })).toBeUndefined();
+    for (const people of [1, 2]) {
+      const allocation = roleAllocation(people, 0);
+      expect(debtDirection({ ...entry, people, allocation })).toBeUndefined();
+    }
+  });
   it("记录调账对方姓名，备份保留姓名且金额不变", () => {
     for (const role of [1, 2]) {
       const allocation = roleAllocation(3, role, " 小王 ");

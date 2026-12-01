@@ -525,6 +525,7 @@ h2 {
 }
 .filters {
   display: flex;
+  flex-wrap: wrap;
   gap: 3px;
   background: #e9eef6;
   padding: 4px;
@@ -644,6 +645,37 @@ h2 {
 }
 .record-row:hover {
   background: #fbfcff;
+}
+.record-open {
+  display: flex;
+  align-items: center;
+  gap: inherit;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+}
+.repay-button, .repaid-status {
+  flex-shrink: 0;
+  font-size: 12px;
+  color: #268467;
+}
+.repay-button {
+  min-width: 44px;
+  min-height: 44px;
+  background: #eaf6ef;
+  border-radius: 10px;
+}
+.records-section > .section-top {
+  flex-wrap: wrap;
+  gap: 12px;
+}
+@media (max-width: 520px) {
+  .records-section .filters { width: 100%; }
+  .records-section .filters button { flex: 1; white-space: nowrap; }
+  .record-row:has(.repay-button, .repaid-status) .record-icon { display: none; }
 }
 .record-info {
   flex: 1;

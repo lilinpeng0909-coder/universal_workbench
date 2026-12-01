@@ -24,6 +24,13 @@ export interface Entry {
   note: string;
   createdAt: string;
   allocation?: Allocation;
+  repaid?: boolean;
+}
+
+export function debtDirection(entry: Entry): "receivable" | "payable" | undefined {
+  if (entry.kind !== "performance" || !entry.allocation) return;
+  const balance = allocate(entry.totalCents, entry.people, entry.allocation).balance[entry.allocation.self]!;
+  return balance > 0 ? "receivable" : balance < 0 ? "payable" : undefined;
 }
 
 export function allocate(totalCents: number, people: number, allocation: Allocation) {
@@ -111,6 +118,7 @@ export function validateEntry(value: unknown): Entry {
     !Number.isFinite(Date.parse(e.createdAt)) ||
     (e.kind === "reward" && e.people !== 1) ||
     (e.allocation !== undefined && e.kind !== "performance") ||
+    (e.repaid !== undefined && typeof e.repaid !== "boolean") ||
     e.amountCents !== (e.allocation !== undefined ? allocate(e.totalCents, e.people, e.allocation).amountCents : shareAmount(e.totalCents, e.people))
   )
     throw new Error("备份中包含无效记录，未导入任何数据");
@@ -124,6 +132,7 @@ export function validateEntry(value: unknown): Entry {
     note: e.note,
     createdAt: e.createdAt,
     ...(e.allocation !== undefined ? { allocation: { names: [...e.allocation.names], self: e.allocation.self, unlisted: e.allocation.unlisted } } : {}),
+    ...(e.repaid !== undefined ? { repaid: e.repaid } : {}),
   };
 }
 
